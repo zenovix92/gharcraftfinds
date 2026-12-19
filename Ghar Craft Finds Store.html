@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Ghar Craft Finds Store</title>
+<style>
+  :root {
+    --primary: #006b5e;
+    --primary-dark: #004f45;
+    --accent: #e65100;
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --text: #1c242b;
+    --muted: #5f6c78;
+    --border: #e2e8ed;
+    --green: #1b873f;
+    --green-bg: #e9f7ee;
+    --red: #c62828;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
+
+  .header { position: sticky; top: 0; z-index: 50; background: var(--primary); color: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+  .brand { font-size: 17px; font-weight: 800; letter-spacing: -0.2px; cursor: pointer; }
+  .brand small { display: block; font-size: 11px; font-weight: 400; opacity: 0.9; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .hdr-btn { background: rgba(255,255,255,0.16); color: #fff; border: none; padding: 7px 11px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px; position: relative; }
+  .cart-badge { background: #ff5722; color: #fff; font-size: 11px; font-weight: 700; min-width: 18px; height: 18px; border-radius: 99px; display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; }
+
+  .top-banner { background: #e6f4f1; color: var(--primary-dark); font-size: 12px; font-weight: 600; text-align: center; padding: 7px 10px; border-bottom: 1px solid #cce6e0; }
+
+  .search-wrap { padding: 10px 12px 6px; background: #fff; }
+  .search-box { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; background: #f9fbfc; }
+  .search-box:focus { border-color: var(--primary); background: #fff; }
+  .cats { display: flex; gap: 8px; overflow-x: auto; padding: 8px 12px 12px; background: #fff; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat-pill { white-space: nowrap; padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); background: #fff; color: var(--text); cursor: pointer; }
+  .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .container { max-width: 960px; margin: 0 auto; padding: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 680px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 14px; } }
+  .card { background: var(--card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); display: flex; flex-direction: column; cursor: pointer; transition: transform 0.12s; }
+  .card:active { transform: scale(0.98); }
+  .card-img-wrap { position: relative; width: 100%; aspect-ratio: 1/1; background: #f1f4f6; overflow: hidden; }
+  .card-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .badge { position: absolute; top: 8px; left: 8px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 6px; text-transform: uppercase; }
+  .oos-badge { position: absolute; inset: 0; background: rgba(0,0,0,0.52); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+  .card-body { padding: 10px; flex: 1; display: flex; flex-direction: column; }
+  .card-title { font-size: 13px; font-weight: 600; line-height: 1.3; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 34px; }
+  .price-row { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .price { font-size: 16px; font-weight: 800; color: var(--text); }
+  .mrp { font-size: 12px; color: var(--muted); text-decoration: line-through; }
+  .off { font-size: 11px; font-weight: 700; color: var(--green); }
+  .card-btn { margin-top: auto; width: 100%; padding: 8px; border: none; border-radius: 8px; background: var(--primary); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .card-btn:disabled { background: #b0bec5; cursor: not-allowed; }
+
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+  .modal-bg.open { display: flex; }
+  .sheet { background: #fff; width: 100%; max-width: 560px; max-height: 92vh; border-radius: 18px 18px 0 0; overflow-y: auto; position: relative; animation: slideUp 0.18s ease-out; }
+  @media (min-width: 600px) { .modal-bg { align-items: center; } .sheet { border-radius: 16px; max-height: 88vh; } }
+  @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .sheet-hdr { position: sticky; top: 0; background: #fff; padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; z-index: 10; }
+  .sheet-title { font-size: 16px; font-weight: 800; }
+  .close-btn { background: #eef2f5; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text); }
+  .sheet-body { padding: 14px 16px 24px; }
+
+  .pdp-gallery { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin-bottom: 12px; }
+  .pdp-gallery img { width: 100%; min-width: 100%; max-height: 320px; object-fit: contain; background: #f7f9fa; border-radius: 10px; scroll-snap-align: center; }
+  .pdp-thumbs { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; }
+  .pdp-thumbs img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; }
+  .pdp-thumbs img.active { border-color: var(--primary); }
+  .opt-group { margin: 12px 0; }
+  .opt-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: block; text-transform: uppercase; }
+  .opt-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .opt-pill { padding: 7px 13px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .opt-pill.active { border-color: var(--primary); background: #e6f4f1; color: var(--primary-dark); }
+  .trust-box { background: #f8fbfa; border: 1px solid #d7ebe5; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.55; margin: 12px 0; color: #1f3b35; }
+  .spec-list { padding-left: 18px; font-size: 13px; line-height: 1.6; color: #37474f; margin: 8px 0 12px; }
+  .pdp-sticky-bar { position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--border); padding: 10px 14px; display: flex; gap: 8px; }
+  .btn { border: none; border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-primary { background: var(--primary); color: #fff; flex: 1; }
+  .btn-accent { background: var(--accent); color: #fff; flex: 1; }
+  .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); flex: 1; }
+  .btn-wa { background: #25d366; color: #fff; }
+  .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 8px; }
+
+  .cart-item { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); align-items: center; }
+  .cart-item img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; background: #f1f4f6; }
+  .cart-info { flex: 1; }
+  .cart-name { font-size: 13px; font-weight: 700; }
+  .cart-var { font-size: 11px; color: var(--muted); margin: 2px 0; }
+  .qty-ctrl { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-top: 4px; }
+  .qty-ctrl button { background: #f4f6f8; border: none; width: 28px; height: 28px; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .qty-ctrl span { padding: 0 10px; font-size: 13px; font-weight: 700; }
+  .bill-box { background: #f8fafb; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 12px 0; font-size: 13px; }
+  .bill-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+  .bill-row.total { font-size: 15px; font-weight: 800; border-top: 1px dashed #cbd5e1; padding-top: 8px; margin-top: 6px; margin-bottom: 0; }
+
+  .step-bars { display: flex; gap: 6px; margin-bottom: 14px; }
+  .step-bar { flex: 1; height: 5px; border-radius: 99px; background: #e2e8ed; transition: background 0.2s; }
+  .step-bar.done { background: var(--primary); }
+  .step-bar.active { background: var(--accent); }
+  .step-heading { font-size: 18px; font-weight: 800; margin-bottom: 4px; color: var(--text); }
+  .step-sub { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: #334155; }
+  .field input, .field textarea, .field select { width: 100%; padding: 11px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px; outline: none; background: #fff; }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--primary); }
+  .pin-status { font-size: 12px; font-weight: 600; margin-top: 5px; min-height: 18px; }
+  .pin-ok { color: var(--green); }
+  .pin-err { color: var(--red); }
+  .pin-wait { color: var(--primary); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .pay-option { border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; cursor: pointer; display: flex; align-items: flex-start; gap: 10px; }
+  .pay-option.active { border-color: var(--primary); background: #f0f9f7; }
+  .pay-option input { margin-top: 3px; accent-color: var(--primary); transform: scale(1.2); }
+  .upi-panel { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 14px; margin-bottom: 12px; text-align: center; }
+  .upi-qr { width: 170px; height: 170px; margin: 8px auto; display: block; border-radius: 10px; border: 1px solid var(--border); background: #fff; padding: 6px; }
+  .upi-id-row { display: flex; align-items: center; justify-content: center; gap: 8px; background: #fff; border: 1px solid var(--border); padding: 8px 10px; border-radius: 8px; margin: 8px 0; font-size: 13px; font-weight: 700; word-break: break-all; }
+  .utr-box { display: none; text-align: left; background: #fff; border: 1.5px solid var(--green); border-radius: 10px; padding: 12px; margin-top: 12px; }
+  .utr-box.show { display: block; }
+  .utr-guide { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 10px; margin-top: 10px; font-size: 12px; color: #78350f; }
+  .utr-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .utr-mini { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px; font-size: 11px; color: #1f2937; }
+  .utr-mini b { display: block; margin-bottom: 3px; color: var(--primary-dark); }
+  .utr-highlight { display: inline-block; border: 1.5px solid #e11d48; background: #fff1f2; color: #9f1239; font-weight: 700; padding: 2px 5px; border-radius: 4px; font-size: 10px; margin-top: 3px; }
+
+  .success-box { text-align: center; padding: 12px 4px; }
+  .tick { width: 64px; height: 64px; border-radius: 50%; background: var(--green-bg); color: var(--green); font-size: 34px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .order-id-chip { display: inline-block; background: #e6f4f1; color: var(--primary-dark); font-size: 18px; font-weight: 800; padding: 8px 16px; border-radius: 10px; margin: 8px 0; letter-spacing: 0.5px; }
+
+  .order-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: #fff; }
+  .order-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 8px; }
+  .status-pill { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 99px; background: #e6f4f1; color: var(--primary-dark); }
+  .track-steps { display: flex; justify-content: space-between; margin: 12px 0; position: relative; }
+  .track-step { flex: 1; text-align: center; font-size: 10px; color: var(--muted); position: relative; }
+  .track-dot { width: 18px; height: 18px; border-radius: 50%; background: #dbe3e8; margin: 0 auto 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; font-weight: 700; }
+  .track-step.done .track-dot { background: var(--green); }
+  .track-step.done { color: var(--text); font-weight: 700; }
+  .live-update-box { background: #f0f9f7; border: 1px solid #cce6e0; border-radius: 8px; padding: 9px 10px; font-size: 12px; color: #124038; margin: 8px 0; line-height: 1.5; }
+
+  .footer { background: #162229; color: #cbd5e1; padding: 22px 16px; margin-top: 24px; font-size: 12px; line-height: 1.65; }
+  .footer-inner { max-width: 960px; margin: 0 auto; }
+  .footer h4 { color: #fff; font-size: 14px; margin-bottom: 6px; }
+  .footer-links { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
+  .footer-links button, .footer-links a { background: rgba(255,255,255,0.1); color: #fff; border: none; padding: 7px 11px; border-radius: 8px; font-size: 12px; text-decoration: none; cursor: pointer; }
+
+  .bottom-cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); padding: 10px 14px; display: none; align-items: center; justify-content: space-between; z-index: 40; box-shadow: 0 -2px 10px rgba(0,0,0,0.08); }
+  .bottom-cart-bar.show { display: flex; }
+
+  .toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); background: #1c242b; color: #fff; padding: 9px 16px; border-radius: 99px; font-size: 13px; font-weight: 600; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+
+  .loader { text-align: center; padding: 48px 16px; color: var(--muted); font-size: 14px; }
+  .empty { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 14px; }
+
+  @media print {
+    body * { visibility: hidden; }
+    #invoicePrintArea, #invoicePrintArea * { visibility: visible; }
+    #invoicePrintArea { position: fixed; left: 0; top: 0; width: 100%; padding: 20px; background: #fff; }
+  }
+
+  .trust-strip { display:flex; justify-content:space-around; align-items:center; gap:6px; max-width:960px; margin:0 auto 10px; padding:8px 10px; background:#ecfdf5; border:1px solid #bbf7d0; border-radius:10px; font-size:11px; font-weight:600; color:#166534; text-align:center; flex-wrap:wrap; }
+  .wa-float { position:fixed; right:16px; bottom:78px; z-index:900; display:flex; align-items:center; gap:6px; background:#25d366; color:#fff; text-decoration:none; padding:10px 14px; border-radius:999px; font-size:13px; font-weight:700; box-shadow:0 6px 18px rgba(37,211,102,0.38); }
+  .wa-float:active { transform:scale(0.96); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="brand" onclick="resetHome()">
+    <span id="hdrStoreName">Ghar Craft Finds Store</span>
+    <small>COD Available • Free Delivery</small>
+  </div>
+  <div class="header-actions">
+    <button class="hdr-btn" onclick="openMyOrders()">📦 My Orders</button>
+    <button class="hdr-btn" onclick="openCart()">🛒 <span class="cart-badge" id="hdrCartCount">0</span></button>
+  </div>
+</div>
+
+<div class="top-banner" id="topBanner">
+  ✅ Cash on Delivery • 5-Day Easy Return (Unboxing Video Required) • Free Delivery
+</div>
+
+<div class="search-wrap">
+  <input type="text" id="searchInput" class="search-box" placeholder="🔍 Search kitchen gadgets, home essentials..." oninput="renderProducts()">
+</div>
+<div style="padding:0 12px;"><div class="trust-strip"><span>🚚 Free Delivery</span><span>💵 Verified COD</span><span>🔄 5-Day Easy Return</span></div></div>
+<div class="cats" id="catBar"></div>
+
+<div class="container">
+  <div id="productGrid" class="grid"></div>
+  <div id="loaderBox" class="loader">Store load ho raha hai...</div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <h4 id="ftrStoreName">Ghar Craft Finds Store</h4>
+    <p id="ftrReturnPolicy">5-Day Easy Return/Exchange sirf Damaged ya Wrong product par. Parcel kholte waqt ka bina cut kiya hua Unboxing Video zaroori hai.</p>
+    <div class="footer-links">
+      <button onclick="openMyOrders()">📦 My Orders &amp; Invoice</button>
+      <a id="ftrWaLink" href="#" target="_blank">💬 WhatsApp Help</a>
+      <a id="ftrIgLink" href="#" target="_blank">📸 Instagram</a>
+      <button onclick="openPolicyModal()">🛡️ Return &amp; Privacy Policy</button>
+    </div>
+    <p style="opacity:0.7;margin-top:8px;">© 2026 <span id="ftrCopyName">Ghar Craft Finds Store</span> • Trusted Indian Online Store</p>
+  </div>
+</footer>
+
+<div class="bottom-cart-bar" id="bottomCartBar">
+  <div>
+    <div style="font-size:12px;color:var(--muted);" id="barItemsTxt">0 Items</div>
+    <div style="font-size:16px;font-weight:800;" id="barTotalTxt">₹0</div>
+  </div>
+  <button class="btn btn-primary" style="flex:0 0 auto;padding:10px 18px;" onclick="openCart()">View Cart →</button>
+</div>
+
+<div class="modal-bg" id="pdpModal" onclick="closeOnBg(event, 'pdpModal')">
+  <div class="sheet">
+    <div class="sheet-hdr">
+      <div class="sheet-title">Product Details</div>
+      <button class="close-btn" onclick="closeModal('pdpModal')">×</button>
+    </div>
+    <div id="pdpContent"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="cartModal" onclick="closeOnBg(event, 'cartModal')">
+  <div class="sheet">
+    <div class="sheet-hdr">
+      <div class="sheet-title" id="cartSheetTitle">Your Cart</div>
+      <button class="close-btn" onclick="closeModal('cartModal')">×</button>
+    </div>
+    <div class="sheet-body" id="cartContent"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="ordersModal" onclick="closeOnBg(event, 'ordersModal')">
+  <div class="sheet">
+    <div class="sheet-hdr">
+      <div class="sheet-title">📦 My Orders &amp; Tracking</div>
+      <button class="close-btn" onclick="closeModal('ordersModal')">×</button>
+    </div>
+    <div class="sheet-body">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Apna 10-digit mobile number daalein aur apna live delivery update, payment status aur Invoice dekhein:</p>
+      <div class="field">
+        <input type="tel" id="trackMobile" maxlength="10" placeholder="10-digit Mobile Number">
+      </div>
+      <div class="field">
+        <input type="text" id="trackOrderId" placeholder="Order ID (Optional, jaise GCF-1001)">
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-bottom:14px;" onclick="fetchMyOrders()">🔍 Check My Orders</button>
+      <div id="ordersList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="invoiceModal" onclick="closeOnBg(event, 'invoiceModal')">
+  <div class="sheet">
+    <div class="sheet-hdr">
+      <div class="sheet-title">🧾 Order Invoice</div>
+      <button class="close-btn" onclick="closeModal('invoiceModal')">×</button>
+    </div>
+    <div class="sheet-body">
+      <div id="invoicePrintArea"></div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="btn btn-primary" onclick="window.print()">🖨️ Save / Print Invoice</button>
+        <button class="btn btn-outline" onclick="closeModal('invoiceModal')">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="policyModal" onclick="closeOnBg(event, 'policyModal')">
+  <div class="sheet">
+    <div class="sheet-hdr">
+      <div class="sheet-title">🛡️ Store Policies</div>
+      <button class="close-btn" onclick="closeModal('policyModal')">×</button>
+    </div>
+    <div class="sheet-body" style="font-size:13px;line-height:1.65;">
+      <h4 style="margin-bottom:6px;">🔄 5-Day Easy Return &amp; Exchange Policy</h4>
+      <p id="polReturnTxt" style="margin-bottom:12px;"></p>
+      <div style="background:#fff3e0;border:1px solid #ffe0b2;padding:10px;border-radius:10px;margin-bottom:14px;">
+        <b>⚠️ Mandatory Unboxing Video Rule:</b> Damaged, defective ya galat product ke return/exchange ke liye parcel kholte waqt ka <b>bina cut/pause kiya hua 360° unboxing video</b> zaroori hai (shipping label saaf dikhna chahiye).
+      </div>
+      <h4 style="margin-bottom:6px;">🚚 Shipping &amp; Delivery</h4>
+      <p style="margin-bottom:12px;">Orders 24–48 ghante mein process hote hain aur aam taur par <b id="polDelDays">5-8 Working Days</b> mein India bhar mein deliver hote hain. Live status aap <b>My Orders</b> section mein dekh sakte hain.</p>
+      <h4 style="margin-bottom:6px;">🔒 Privacy Policy</h4>
+      <p>Aapka naam, mobile number aur address sirf order delivery aur WhatsApp updates ke liye use hota hai. Hum aapka data kisi third party ko share nahi karte.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // === GITHUB PAGES CONFIG: Apna Google Apps Script Web App URL neeche paste karein ===
+  var API_URL = 'https://script.google.com/macros/s/AKfycbzvg_VLhu-8CTx7fvzMyzID7js4GY1S91ulsv6ulcGbyvvCf0Xb87P2EC4Qd79_lQmLVg/exec';
+  var DEFAULT_WHATSAPP = '917225831531';
+  var HAS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
+
+  function apiGetStoreData(onOk, onErr) {
+    if (HAS_GAS) {
+      google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr).getStoreData();
+      return;
+    }
+    fetch(API_URL + '?action=getStoreData')
+      .then(function(r) { return r.json(); })
+      .then(onOk)
+      .catch(onErr);
+  }
+
+  function apiPlaceOrder(payload, onOk, onErr) {
+    if (HAS_GAS) {
+      google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr).placeOrder(payload);
+      return;
+    }
+    fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'placeOrder', payload: payload })
+    })
+      .then(function(r) { return r.json(); })
+      .then(onOk)
+      .catch(onErr);
+  }
+
+  function apiGetMyOrders(mobile, orderId, onOk, onErr) {
+    if (HAS_GAS) {
+      google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr).getMyOrders(mobile, orderId);
+      return;
+    }
+    var qs = '?action=getMyOrders&mobile=' + encodeURIComponent(mobile) + '&orderId=' + encodeURIComponent(orderId || '');
+    fetch(API_URL + qs)
+      .then(function(r) { return r.json(); })
+      .then(onOk)
+      .catch(onErr);
+  }
+
+  var STORE = { settings: {}, products: [] };
+  var CART = [];
+  var ACTIVE_CAT = 'All';
+  var CURRENT_PDP = null;
+  var SEL_SIZE = '';
+  var SEL_COLOR = '';
+  var CHECKOUT_STEP = 1;
+  var FORM_DATA = {
+    name: '', mobile: '', house: '', area: '', landmark: '', pin: '', city: '', state: '',
+    payMethod: 'COD', utr: '', paidClicked: false
+  };
+  var PIN_DETECT_MSG = '';
+  var PIN_DETECT_CLS = '';
+  var LAST_FETCHED_PIN = '';
+  var LAST_ORDERS_CACHE = [];
+
+  var INDIAN_STATES = [
+    'Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat',
+    'Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh',
+    'Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan',
+    'Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal',
+    'Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu',
+    'Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry'
+  ];
+
+  function loadLocal() {
+    try {
+      var saved = localStorage.getItem('gcf_cart_v1');
+      if (saved) CART = JSON.parse(saved) || [];
+      var cust = localStorage.getItem('gcf_cust_v2');
+      if (cust) {
+        var c = JSON.parse(cust) || {};
+        FORM_DATA.name = c.name || '';
+        FORM_DATA.mobile = c.mobile || '';
+        FORM_DATA.house = c.house || '';
+        FORM_DATA.area = c.area || '';
+        FORM_DATA.landmark = c.landmark || '';
+        FORM_DATA.pin = c.pin || '';
+        FORM_DATA.city = c.city || '';
+        FORM_DATA.state = c.state || '';
+      }
+    } catch (e) {}
+  }
+
+  function saveCart() {
+    try { localStorage.setItem('gcf_cart_v1', JSON.stringify(CART)); } catch (e) {}
+    updateCartUI();
+  }
+
+  function saveCustomerLocal() {
+    try {
+      localStorage.setItem('gcf_cust_v2', JSON.stringify({
+        name: FORM_DATA.name, mobile: FORM_DATA.mobile, house: FORM_DATA.house,
+        area: FORM_DATA.area, landmark: FORM_DATA.landmark, pin: FORM_DATA.pin,
+        city: FORM_DATA.city, state: FORM_DATA.state
+      }));
+    } catch (e) {}
+  }
+
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 2400);
+  }
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/\x3c/g, '&lt;').replace(/\x3e/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function openDeepLinkIfAny() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var p = (params.get('p') || '').trim();
+      if (p) {
+        var found = STORE.products.find(function(x) { return x.id.toLowerCase() === p.toLowerCase(); });
+        if (found) { openPDP(found.id); return; }
+      }
+    } catch (e) {}
+    if (typeof google !== 'undefined' && google.script && google.script.url && google.script.url.getLocation) {
+      google.script.url.getLocation(function(loc) {
+        var p = loc && loc.parameter && loc.parameter.p ? String(loc.parameter.p).trim() : '';
+        if (p) {
+          var found = STORE.products.find(function(x) { return x.id.toLowerCase() === p.toLowerCase(); });
+          if (found) openPDP(found.id);
+        }
+      });
+    }
+  }
+
+  function initStore() {
+    loadLocal();
+    updateCartUI();
+    try {
+      var cached = localStorage.getItem('gcf_store_cache_v1');
+      if (cached) {
+        STORE = JSON.parse(cached);
+        if (STORE && STORE.products && STORE.products.length) {
+          applySettings(); buildCategories(); renderProducts();
+          document.getElementById('loaderBox').style.display = 'none';
+        }
+      }
+    } catch (e) {}
+
+    apiGetStoreData(function(data) {
+      STORE = data || { settings: {}, products: [] };
+      try { localStorage.setItem('gcf_store_cache_v1', JSON.stringify(STORE)); } catch (e) {}
+      applySettings();
+      buildCategories();
+      renderProducts();
+      document.getElementById('loaderBox').style.display = 'none';
+      openDeepLinkIfAny();
+    }, function() {
+      if (!STORE.products || !STORE.products.length) {
+        document.getElementById('loaderBox').innerHTML = 'Store load karne mein problem aayi. Kripya page refresh karein.';
+      }
+    });
+  }
+
+  function applySettings() {
+    var s = STORE.settings || {};
+    var name = s.storeName || 'Ghar Craft Finds Store';
+    document.title = name;
+    document.getElementById('hdrStoreName').textContent = name;
+    document.getElementById('ftrStoreName').textContent = name;
+    document.getElementById('ftrCopyName').textContent = name;
+    document.getElementById('ftrReturnPolicy').textContent = s.returnPolicyText || '';
+    document.getElementById('polReturnTxt').textContent = s.returnPolicyText || '';
+    document.getElementById('polDelDays').textContent = s.defaultDeliveryDays || '5-8 Working Days';
+
+    if (s.upiDiscountRs && s.upiDiscountRs > 0) {
+      document.getElementById('topBanner').textContent =
+        '🎉 Extra ₹' + s.upiDiscountRs + ' OFF on Prepaid UPI • Cash on Delivery • Free Delivery';
+    }
+    var wa = s.whatsappNumber || DEFAULT_WHATSAPP;
+    var waFloat = document.getElementById('waFloatBtn');
+    if (waFloat && wa) waFloat.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent('Hi ' + name + ', mujhe order/product ke baare mein help chahiye.');
+    document.getElementById('ftrWaLink').href = wa ? ('https://wa.me/' + wa + '?text=' + encodeURIComponent('Hi ' + name + ', mujhe order/product ke baare mein help chahiye.')) : '#';
+    var ig = String(s.instagramHandle || '').replace('@', '');
+    document.getElementById('ftrIgLink').href = ig ? ('https://instagram.com/' + ig) : '#';
+  }
+
+  function buildCategories() {
+    var cats = ['All'];
+    STORE.products.forEach(function(p) {
+      if (p.category && cats.indexOf(p.category) === -1) cats.push(p.category);
+    });
+    var html = cats.map(function(c) {
+      return '\x3cbutton class="cat-pill ' + (c === ACTIVE_CAT ? 'active' : '') + '" onclick="setCat(\'' + escapeHtml(c).replace(/'/g, "\\'") + '\')"\x3e' + escapeHtml(c) + '\x3c/button\x3e';
+    }).join('');
+    document.getElementById('catBar').innerHTML = html;
+  }
+
+  function setCat(c) { ACTIVE_CAT = c; buildCategories(); renderProducts(); }
+
+  function resetHome() {
+    ACTIVE_CAT = 'All';
+    document.getElementById('searchInput').value = '';
+    buildCategories();
+    renderProducts();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderProducts() {
+    var q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+    var list = STORE.products.filter(function(p) {
+      var matchCat = (ACTIVE_CAT === 'All' || p.category === ACTIVE_CAT);
+      var matchQ = !q || p.name.toLowerCase().indexOf(q) > -1 || p.category.toLowerCase().indexOf(q) > -1 || p.shortDesc.toLowerCase().indexOf(q) > -1;
+      return matchCat && matchQ;
+    });
+
+    var grid = document.getElementById('productGrid');
+    if (!list.length) {
+      grid.innerHTML = '\x3cdiv class="empty" style="grid-column:1/-1;"\x3eKoi product nahi mila. Doosra naam search karein.\x3c/div\x3e';
+      return;
+    }
+
+    grid.innerHTML = list.map(function(p) {
+      var oos = p.availability.toLowerCase() === 'out of stock';
+      var offPct = (p.mrp > p.price) ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+      return '\x3cdiv class="card" onclick="openPDP(\'' + escapeHtml(p.id) + '\')"\x3e' +
+        '\x3cdiv class="card-img-wrap"\x3e' +
+          '\x3cimg class="card-img" src="' + escapeHtml(p.images[0]) + '" alt="' + escapeHtml(p.name) + '" loading="lazy"\x3e' +
+          (p.badge && !oos ? '\x3cspan class="badge"\x3e' + escapeHtml(p.badge) + '\x3c/span\x3e' : '') +
+          (oos ? '\x3cdiv class="oos-badge"\x3eOUT OF STOCK\x3c/div\x3e' : '') +
+        '\x3c/div\x3e' +
+        '\x3cdiv class="card-body"\x3e' +
+          '\x3cdiv class="card-title"\x3e' + escapeHtml(p.name) + '\x3c/div\x3e' +
+          '\x3cdiv class="price-row"\x3e' +
+            '\x3cspan class="price"\x3e₹' + p.price + '\x3c/span\x3e' +
+            (p.mrp > p.price ? '\x3cspan class="mrp"\x3e₹' + p.mrp + '\x3c/span\x3e' : '') +
+            (offPct > 0 ? '\x3cspan class="off"\x3e' + offPct + '% OFF\x3c/span\x3e' : '') +
+          '\x3c/div\x3e' +
+          '\x3cbutton class="card-btn" ' + (oos ? 'disabled' : '') + '\x3e' + (oos ? 'Out of Stock' : 'View &amp; Order') + '\x3c/button\x3e' +
+        '\x3c/div\x3e' +
+      '\x3c/div\x3e';
+    }).join('');
+  }
+
+  function openPDP(id) {
+    var p = STORE.products.find(function(x) { return x.id === id; });
+    if (!p) return;
+    CURRENT_PDP = p;
+    SEL_SIZE = p.sizes.length ? p.sizes[0] : '';
+    SEL_COLOR = p.colours.length ? p.colours[0] : '';
+    renderPDP();
+    openModal('pdpModal');
+  }
+
+  function renderPDP() {
+    var p = CURRENT_PDP;
+    var s = STORE.settings || {};
+    var oos = p.availability.toLowerCase() === 'out of stock';
+    var offPct = (p.mrp > p.price) ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+    var waNum = s.whatsappNumber || '';
+    var waLink = waNum ? ('https://wa.me/' + waNum + '?text=' + encodeURIComponent('Hi, mujhe is product ke baare mein poochna hai: ' + p.name + ' (ID: ' + p.id + ', ₹' + p.price + ')')) : '';
+
+    var html = '\x3cdiv class="sheet-body"\x3e' +
+      '\x3cdiv class="pdp-gallery" id="pdpGallery"\x3e' +
+        p.images.map(function(img) { return '\x3cimg src="' + escapeHtml(img) + '" alt=""\x3e'; }).join('') +
+      '\x3c/div\x3e' +
+      (p.images.length > 1 ? '\x3cdiv class="pdp-thumbs"\x3e' + p.images.map(function(img, idx) {
+        return '\x3cimg src="' + escapeHtml(img) + '" class="' + (idx === 0 ? 'active' : '') + '" onclick="scrollGallery(' + idx + ', this)"\x3e';
+      }).join('') + '\x3c/div\x3e' : '') +
+      '\x3cdiv style="font-size:17px;font-weight:800;line-height:1.3;margin-bottom:6px;"\x3e' + escapeHtml(p.name) + '\x3c/div\x3e' +
+      '\x3cdiv class="price-row"\x3e' +
+        '\x3cspan class="price" style="font-size:22px;"\x3e₹' + p.price + '\x3c/span\x3e' +
+        (p.mrp > p.price ? '\x3cspan class="mrp" style="font-size:14px;"\x3e₹' + p.mrp + '\x3c/span\x3e' : '') +
+        (offPct > 0 ? '\x3cspan class="off" style="font-size:13px;"\x3e' + offPct + '% OFF\x3c/span\x3e' : '') +
+      '\x3c/div\x3e' +
+      (s.upiDiscountRs > 0 ? '\x3cdiv style="font-size:12px;color:var(--green);font-weight:700;margin-bottom:8px;"\x3e⚡ Prepaid UPI par ₹' + (p.price - s.upiDiscountRs) + ' mein milega (Extra ₹' + s.upiDiscountRs + ' OFF)\x3c/div\x3e' : '') +
+      (p.sizes.length ? '\x3cdiv class="opt-group"\x3e\x3cspan class="opt-label"\x3eSize Select Karein\x3c/span\x3e\x3cdiv class="opt-pills"\x3e' +
+        p.sizes.map(function(sz) { return '\x3cbutton class="opt-pill ' + (SEL_SIZE === sz ? 'active' : '') + '" onclick="SEL_SIZE=\'' + escapeHtml(sz).replace(/'/g, "\\'") + '\';renderPDP()"\x3e' + escapeHtml(sz) + '\x3c/button\x3e'; }).join('') +
+      '\x3c/div\x3e\x3c/div\x3e' : '') +
+      (p.colours.length ? '\x3cdiv class="opt-group"\x3e\x3cspan class="opt-label"\x3eColour Select Karein\x3c/span\x3e\x3cdiv class="opt-pills"\x3e' +
+        p.colours.map(function(cl) { return '\x3cbutton class="opt-pill ' + (SEL_COLOR === cl ? 'active' : '') + '" onclick="SEL_COLOR=\'' + escapeHtml(cl).replace(/'/g, "\\'") + '\';renderPDP()"\x3e' + escapeHtml(cl) + '\x3c/button\x3e'; }).join('') +
+      '\x3c/div\x3e\x3c/div\x3e' : '') +
+      '\x3cdiv class="trust-box"\x3e' +
+        '✅ \x3cb\x3eCash on Delivery\x3c/b\x3e Available • 🚚 \x3cb\x3eFree Delivery\x3c/b\x3e (' + escapeHtml(s.defaultDeliveryDays || '5-8 Working Days') + ')\x3cbr\x3e' +
+        '🔄 \x3cb\x3e' + escapeHtml(p.returnPolicy) + '\x3c/b\x3e' +
+      '\x3c/div\x3e' +
+      (p.shortDesc ? '\x3cp style="font-size:13px;line-height:1.55;margin-bottom:8px;"\x3e' + escapeHtml(p.shortDesc) + '\x3c/p\x3e' : '') +
+      (p.specs.length ? '\x3cul class="spec-list"\x3e' + p.specs.map(function(sp) { return '\x3cli\x3e' + escapeHtml(sp) + '\x3c/li\x3e'; }).join('') + '\x3c/ul\x3e' : '') +
+      (p.videoUrl ? '\x3ca href="' + escapeHtml(p.videoUrl) + '" target="_blank" class="btn btn-outline btn-sm" style="width:100%;margin-bottom:10px;"\x3e🎬 Product Demo Video Dekhein\x3c/a\x3e' : '') +
+      (waLink ? '\x3ca href="' + waLink + '" target="_blank" class="btn btn-wa btn-sm" style="width:100%;"\x3e💬 WhatsApp par is Product ke baare mein Poochein\x3c/a\x3e' : '') +
+    '\x3c/div\x3e' +
+    '\x3cdiv class="pdp-sticky-bar"\x3e' +
+      '\x3cbutton class="btn btn-outline" ' + (oos ? 'disabled' : '') + ' onclick="addCurrentToCart(false)"\x3e🛒 Add to Cart\x3c/button\x3e' +
+      '\x3cbutton class="btn btn-accent" ' + (oos ? 'disabled' : '') + ' onclick="addCurrentToCart(true)"\x3e⚡ Buy Now\x3c/button\x3e' +
+    '\x3c/div\x3e';
+
+    document.getElementById('pdpContent').innerHTML = html;
+  }
+
+  function scrollGallery(idx, el) {
+    var g = document.getElementById('pdpGallery');
+    if (g) g.scrollTo({ left: g.clientWidth * idx, behavior: 'smooth' });
+    document.querySelectorAll('.pdp-thumbs img').forEach(function(im) { im.classList.remove('active'); });
+    el.classList.add('active');
+  }
+
+  function addCurrentToCart(buyNow) {
+    var p = CURRENT_PDP;
+    if (!p) return;
+    var key = p.id + '|' + SEL_SIZE + '|' + SEL_COLOR;
+    var existing = CART.find(function(x) { return x.key === key; });
+    if (existing) { existing.qty += 1; }
+    else { CART.push({ key: key, id: p.id, name: p.name, price: p.price, img: p.images[0], size: SEL_SIZE, colour: SEL_COLOR, qty: 1 }); }
+    saveCart();
+    closeModal('pdpModal');
+    if (buyNow) { openCart(true); } else { showToast('✅ Cart mein add ho gaya!'); }
+  }
+
+  function updateCartUI() {
+    var count = 0, total = 0;
+    CART.forEach(function(it) { count += it.qty; total += it.price * it.qty; });
+    document.getElementById('hdrCartCount').textContent = count;
+    document.getElementById('barItemsTxt').textContent = count + (count === 1 ? ' Item' : ' Items');
+    document.getElementById('barTotalTxt').textContent = '₹' + total;
+    document.getElementById('bottomCartBar').classList.toggle('show', count > 0);
+  }
+
+  function changeQty(idx, delta) {
+    CART[idx].qty += delta;
+    if (CART[idx].qty <= 0) CART.splice(idx, 1);
+    saveCart();
+    renderCartView();
+  }
+
+  function openCart(goCheckout) {
+    openModal('cartModal');
+    if (goCheckout && CART.length) {
+      CHECKOUT_STEP = 1;
+      FORM_DATA.paidClicked = false;
+      FORM_DATA.utr = '';
+      renderCheckoutStep();
+    } else {
+      renderCartView();
+    }
+  }
+
+  function renderCartView() {
+    document.getElementById('cartSheetTitle').textContent = '🛒 Your Cart (' + CART.length + ')';
+    var el = document.getElementById('cartContent');
+    if (!CART.length) {
+      el.innerHTML = '\x3cdiv class="empty"\x3eAapka cart khali hai.\x3cbr\x3e\x3cbr\x3e\x3cbutton class="btn btn-primary" onclick="closeModal(\'cartModal\')"\x3eShopping Shuru Karein\x3c/button\x3e\x3c/div\x3e';
+      return;
+    }
+    var subtotal = 0;
+    var itemsHtml = CART.map(function(it, idx) {
+      subtotal += it.price * it.qty;
+      var v = [it.size, it.colour].filter(Boolean).join(' • ');
+      return '\x3cdiv class="cart-item"\x3e' +
+        '\x3cimg src="' + escapeHtml(it.img) + '"\x3e' +
+        '\x3cdiv class="cart-info"\x3e' +
+          '\x3cdiv class="cart-name"\x3e' + escapeHtml(it.name) + '\x3c/div\x3e' +
+          (v ? '\x3cdiv class="cart-var"\x3e' + escapeHtml(v) + '\x3c/div\x3e' : '') +
+          '\x3cdiv style="font-weight:800;font-size:14px;margin-top:2px;"\x3e₹' + (it.price * it.qty) + '\x3c/div\x3e' +
+          '\x3cdiv class="qty-ctrl"\x3e\x3cbutton onclick="changeQty(' + idx + ',-1)"\x3e−\x3c/button\x3e\x3cspan\x3e' + it.qty + '\x3c/span\x3e\x3cbutton onclick="changeQty(' + idx + ',1)"\x3e+\x3c/button\x3e\x3c/div\x3e' +
+        '\x3c/div\x3e' +
+      '\x3c/div\x3e';
+    }).join('');
+
+    var disc = Number(STORE.settings.upiDiscountRs || 0) || 0;
+    el.innerHTML = itemsHtml +
+      '\x3cdiv class="bill-box"\x3e' +
+        '\x3cdiv class="bill-row"\x3e\x3cspan\x3eItems Subtotal\x3c/span\x3e\x3cspan\x3e₹' + subtotal + '\x3c/span\x3e\x3c/div\x3e' +
+        '\x3cdiv class="bill-row"\x3e\x3cspan\x3eDelivery Charge\x3c/span\x3e\x3cspan style="color:var(--green);font-weight:700;"\x3eFREE\x3c/span\x3e\x3c/div\x3e' +
+        '\x3cdiv class="bill-row total"\x3e\x3cspan\x3eTotal\x3c/span\x3e\x3cspan\x3e₹' + subtotal + '\x3c/span\x3e\x3c/div\x3e' +
+        (disc > 0 ? '\x3cdiv style="font-size:11px;color:var(--green);margin-top:6px;font-weight:700;"\x3e💡 Prepaid UPI chunne par ₹' + disc + ' extra bachayein!\x3c/div\x3e' : '') +
+      '\x3c/div\x3e' +
+      '\x3cbutton class="btn btn-primary" style="width:100%;" onclick="startCheckoutWizard()"\x3eProceed to Checkout →\x3c/button\x3e';
+  }
+
+  function startCheckoutWizard() {
+    CHECKOUT_STEP = 1;
+    FORM_DATA.paidClicked = false;
+    FORM_DATA.utr = '';
+    renderCheckoutStep();
+  }
+
+  function getProgressBarsHtml(step) {
+    return '\x3cdiv class="step-bars"\x3e' +
+      '\x3cdiv class="step-bar ' + (step > 1 ? 'done' : 'active') + '"\x3e\x3c/div\x3e' +
+      '\x3cdiv class="step-bar ' + (step > 2 ? 'done' : (step === 2 ? 'active' : '')) + '"\x3e\x3c/div\x3e' +
+      '\x3cdiv class="step-bar ' + (step === 3 ? 'active' : '') + '"\x3e\x3c/div\x3e' +
+    '\x3c/div\x3e';
+  }
+
+  function renderCheckoutStep() {
+    var el = document.getElementById('cartContent');
+
+    if (CHECKOUT_STEP === 1) {
+      document.getElementById('cartSheetTitle').textContent = 'Step 1 of 3 • Aapki Jaankari';
+      el.innerHTML = getProgressBarsHtml(1) +
+        '\x3cdiv class="step-heading"\x3eAapki jaankari\x3c/div\x3e' +
+        '\x3cdiv class="step-sub"\x3eOrder aur delivery updates isi number par milenge.\x3c/div\x3e' +
+        '\x3cdiv class="field"\x3e\x3clabel\x3ePoora Naam *\x3c/label\x3e\x3cinput id="fName" type="text" value="' + escapeHtml(FORM_DATA.name) + '" placeholder="Jaise: Rahul Sharma"\x3e\x3c/div\x3e' +
+        '\x3cdiv class="field"\x3e\x3clabel\x3eMobile / WhatsApp Number (10 digits) *\x3c/label\x3e\x3cinput id="fMobile" type="tel" maxlength="10" value="' + escapeHtml(FORM_DATA.mobile) + '" placeholder="10-digit mobile number"\x3e\x3c/div\x3e' +
+        '\x3cbutton class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="nextFromStep1()"\x3eAage badho →\x3c/button\x3e' +
+        '\x3cbutton class="btn btn-outline" style="width:100%;" onclick="renderCartView()"\x3eWapas Cart par\x3c/button\x3e';
+      return;
+    }
+
+    if (CHECKOUT_STEP === 2) {
+      document.getElementById('cartSheetTitle').textContent = 'Step 2 of 3 • Delivery ka Pata';
+      var stateOpts = '\x3coption value=""\x3eState Chuno\x3c/option\x3e' + INDIAN_STATES.map(function(st) {
+        return '\x3coption value="' + escapeHtml(st) + '"' + (FORM_DATA.state === st ? ' selected' : '') + '\x3e' + escapeHtml(st) + '\x3c/option\x3e';
+      }).join('');
+
+      el.innerHTML = getProgressBarsHtml(2) +
+        '\x3cdiv class="step-heading"\x3eDelivery ka pata\x3c/div\x3e' +
+        '\x3cdiv class="step-sub"\x3e6-digit PIN code daalte hi aapka Shehar aur State apne aap detect ho jayega.\x3c/div\x3e' +
+        '\x3cdiv class="field"\x3e\x3clabel\x3ePIN Code (6 digits) *\x3c/label\x3e' +
+          '\x3cinput id="fPin" type="tel" maxlength="6" value="' + escapeHtml(FORM_DATA.pin) + '" placeholder="Jaise: 458880" oninput="onPinInput(this.value)"\x3e' +
+          '\x3cdiv id="pinStatus" class="pin-status ' + PIN_DETECT_CLS + '"\x3e' + escapeHtml(PIN_DETECT_MSG) + '\x3c/div\x3e' +
+        '\x3c/div\x3e' +
+        '\x3cdiv class="two-col"\x3e' +
+          '\x3cdiv class="field"\x3e\x3clabel\x3eShehar / District *\x3c/label\x3e\x3cinput id="fCity" type="text" value="' + escapeHtml(FORM_DATA.city) + '" placeholder="Auto-detect ya likhein"\x3e\x3c/div\x3e' +
+          '\x3cdiv class="field"\x3e\x3clabel\x3eState *\x3c/label\x3e\x3cselect id="fState"\x3e' + stateOpts + '\x3c/select\x3e\x3c/div\x3e' +
+        '\x3c/div\x3e' +
+        '\x3cdiv class="field"\x3e\x3clabel\x3eGhar / Flat / Makan Number *\x3c/label\x3e\x3cinput id="fHouse" type="text" value="' + escapeHtml(FORM_DATA.house) + '" placeholder="Jaise: Makan No. 14 / Ward 3"\x3e\x3c/div\x3e' +
+        '\x3cdiv class="field"\x3e\x3clabel\x3eArea, Gali, Gaav / Mohalla *\x3c/label\x3e\x3cinput id="fArea" type="text" value="' + escapeHtml(FORM_DATA.area) + '" placeholder="Jaise: Main Market, Garot"\x3e\x3c/div\x3e' +
+        '\x3cdiv class="field"\x3e\x3clabel\x3eLandmark (Zaroori nahi)\x3c/label\x3e\x3cinput id="fLandmark" type="text" value="' + escapeHtml(FORM_DATA.landmark) + '" placeholder="Jaise: SBI Bank ya Mandir ke paas"\x3e\x3c/div\x3e' +
+        '\x3cbutton class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="nextFromStep2()"\x3eAage badho →\x3c/button\x3e' +
+        '\x3cbutton class="btn btn-outline" style="width:100%;" onclick="backToStep1()"\x3e← Peeche\x3c/button\x3e';
+
+      if (FORM_DATA.pin.length === 6 && !FORM_DATA.city) {
+        onPinInput(FORM_DATA.pin);
+      }
+      return;
+    }
+
+    document.getElementById('cartSheetTitle').textContent = 'Step 3 of 3 • Payment';
+    var subtotal = 0;
+    CART.forEach(function(it) { subtotal += it.price * it.qty; });
+    var discCfg = Number(STORE.settings.upiDiscountRs || 0) || 0;
+    var disc = (FORM_DATA.payMethod === 'UPI' && subtotal > discCfg) ? discCfg : 0;
+    var finalTotal = subtotal - disc;
+
+    var upiId = STORE.settings.merchantUpiId || 'yourupi@okaxis';
+    var upiName = STORE.settings.merchantUpiName || 'Ghar Craft Finds Store';
+    var upiUri = 'upi://pay?pa=' + encodeURIComponent(upiId) + '&pn=' + encodeURIComponent(upiName) + '&am=' + finalTotal + '&cu=INR&tn=' + encodeURIComponent('Order at ' + upiName);
+    var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(upiUri);
+
+    var summaryLines = CART.map(function(it) {
+      var v = [it.size, it.colour].filter(Boolean).join(' / ');
+      return '\x3cdiv class="bill-row"\x3e\x3cspan\x3e' + escapeHtml(it.name) + (v ? ' (' + escapeHtml(v) + ')' : '') + ' × ' + it.qty + '\x3c/span\x3e\x3cspan\x3e₹' + (it.price * it.qty) + '\x3c/span\x3e\x3c/div\x3e';
+    }).join('');
+
+    var upiHtml = '';
+    if (FORM_DATA.payMethod === 'UPI') {
+      upiHtml = '\x3cdiv class="upi-panel"\x3e' +
+        '\x3cdiv style="font-size:13px;font-weight:800;color:var(--primary-dark);"\x3ePay ₹' + finalTotal + ' via Any UPI App (PhonePe / GPay / Paytm)\x3c/div\x3e' +
+        '\x3cimg class="upi-qr" src="' + qrUrl + '" alt="UPI QR"\x3e' +
+        '\x3cdiv class="upi-id-row"\x3e\x3cspan\x3e' + escapeHtml(upiId) + '\x3c/span\x3e\x3cbutton type="button" class="btn btn-outline btn-sm" style="flex:0 0 auto;padding:5px 10px;" onclick="copyText(\'' + escapeHtml(upiId).replace(/'/g, "\\'") + '\', \'UPI ID copied!\')"\x3eCopy\x3c/button\x3e\x3c/div\x3e' +
+        '\x3ca class="btn btn-primary" style="width:100%;margin-bottom:8px;" href="' + upiUri + '"\x3e📲 Pay ₹' + finalTotal + ' via UPI App\x3c/a\x3e' +
+        '\x3cbutton type="button" class="btn btn-accent" style="width:100%;" onclick="revealUtrBox()"\x3e✅ Maine Payment Kar Diya (I Have Paid)\x3c/button\x3e' +
+        '\x3cdiv class="utr-box ' + (FORM_DATA.paidClicked ? 'show' : '') + '" id="utrBox"\x3e' +
+          '\x3cdiv class="field" style="margin-bottom:6px;"\x3e' +
+            '\x3clabel\x3e12-Digit UTR / UPI Transaction ID Daalein *\x3c/label\x3e' +
+            '\x3cinput id="fUtr" type="text" maxlength="20" value="' + escapeHtml(FORM_DATA.utr) + '" placeholder="Jaise: 607304523807" oninput="FORM_DATA.utr=this.value"\x3e' +
+          '\x3c/div\x3e' +
+          '\x3cdiv style="font-size:11px;color:var(--green);font-weight:600;margin-bottom:6px;"\x3e✅ UTR daal kar neeche "Order Confirm Karo" dabayein.\x3c/div\x3e' +
+          '\x3cbutton type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="toggleUtrGuide()"\x3e❓ UTR Number kahan milta hai? Guide Dekhein\x3c/button\x3e' +
+          '\x3cdiv class="utr-guide" id="utrGuideBox" style="display:none;"\x3e' +
+            '\x3cb\x3eHar UPI app mein 12-digit UTR / Ref No yahan milta hai:\x3c/b\x3e' +
+            '\x3cdiv class="utr-cards"\x3e' +
+              '\x3cdiv class="utr-mini"\x3e\x3cb\x3ePhonePe\x3c/b\x3eTransfer Details → Debited from ke neeche\x3cspan class="utr-highlight"\x3eUTR: 749614XXXXXX\x3c/span\x3e\x3c/div\x3e' +
+              '\x3cdiv class="utr-mini"\x3e\x3cb\x3eGoogle Pay\x3c/b\x3eReceipt box mein bank ke neeche\x3cspan class="utr-highlight"\x3eUPI transaction ID: 126231XXXXXX\x3c/span\x3e\x3c/div\x3e' +
+              '\x3cdiv class="utr-mini"\x3e\x3cb\x3ePaytm\x3c/b\x3eReceipt ke neeche Copy ke paas\x3cspan class="utr-highlight"\x3eUPI Ref No: 633709XXXXXX\x3c/span\x3e\x3c/div\x3e' +
+              '\x3cdiv class="utr-mini"\x3e\x3cb\x3eNavi UPI\x3c/b\x3ePayment details ke neeche\x3cspan class="utr-highlight"\x3eUPI transaction ID: 607304XXXXXX\x3c/span\x3e\x3c/div\x3e' +
+            '\x3c/div\x3e' +
+          '\x3c/div\x3e' +
+        '\x3c/div\x3e' +
+      '\x3c/div\x3e';
+    }
+
+    el.innerHTML = getProgressBarsHtml(3) +
+      '\x3cdiv class="step-heading"\x3ePayment chunein\x3c/div\x3e' +
+      '\x3cdiv class="step-sub"\x3eDelivering to: ' + escapeHtml(FORM_DATA.name) + ' • ' + escapeHtml(FORM_DATA.city) + ' (' + escapeHtml(FORM_DATA.pin) + ')\x3c/div\x3e' +
+      '\x3clabel class="pay-option ' + (FORM_DATA.payMethod === 'COD' ? 'active' : '') + '" onclick="selectPayMethod(\'COD\')"\x3e' +
+        '\x3cinput type="radio" name="pm" ' + (FORM_DATA.payMethod === 'COD' ? 'checked' : '') + '\x3e' +
+        '\x3cdiv\x3e\x3cb\x3eCash on Delivery (COD)\x3c/b\x3e\x3cdiv style="font-size:12px;color:var(--muted);"\x3eParcel milne par cash/UPI dein • Free Delivery\x3c/div\x3e\x3c/div\x3e' +
+      '\x3c/label\x3e' +
+      '\x3clabel class="pay-option ' + (FORM_DATA.payMethod === 'UPI' ? 'active' : '') + '" onclick="selectPayMethod(\'UPI\')"\x3e' +
+        '\x3cinput type="radio" name="pm" ' + (FORM_DATA.payMethod === 'UPI' ? 'checked' : '') + '\x3e' +
+        '\x3cdiv\x3e\x3cb\x3ePrepaid (UPI)\x3c/b\x3e ' + (discCfg > 0 ? '\x3cspan style="background:var(--green-bg);color:var(--green);padding:2px 6px;border-radius:6px;font-size:11px;font-weight:700;"\x3eSave ₹' + discCfg + '\x3c/span\x3e' : '') +
+        '\x3cdiv style="font-size:12px;color:var(--muted);"\x3eKoi extra charge nahi • Fast dispatch\x3c/div\x3e\x3c/div\x3e' +
+      '\x3c/label\x3e' +
+      upiHtml +
+      '\x3cdiv class="bill-box"\x3e' +
+        summaryLines +
+        (disc > 0 ? '\x3cdiv class="bill-row" style="color:var(--green);font-weight:700;"\x3e\x3cspan\x3ePrepaid UPI Discount\x3c/span\x3e\x3cspan\x3e− ₹' + disc + '\x3c/span\x3e\x3c/div\x3e' : '') +
+        '\x3cdiv class="bill-row"\x3e\x3cspan\x3eDelivery\x3c/span\x3e\x3cspan style="color:var(--green);font-weight:700;"\x3eFREE\x3c/span\x3e\x3c/div\x3e' +
+        '\x3cdiv class="bill-row total"\x3e\x3cspan\x3eTotal Payable\x3c/span\x3e\x3cspan\x3e₹' + finalTotal + '\x3c/span\x3e\x3c/div\x3e' +
+      '\x3c/div\x3e' +
+      '\x3cbutton id="placeOrderBtn" class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="submitOrder()"\x3e' + (FORM_DATA.payMethod === 'COD' ? 'Order Confirm Karo (COD • ₹' + finalTotal + ')' : 'Order Confirm Karo (Paid ₹' + finalTotal + ')') + '\x3c/button\x3e' +
+      '\x3cbutton class="btn btn-outline" style="width:100%;" onclick="CHECKOUT_STEP=2;renderCheckoutStep()"\x3e← Peeche\x3c/button\x3e';
+  }
+
+  function nextFromStep1() {
+    var name = (document.getElementById('fName').value || '').trim();
+    var mobile = (document.getElementById('fMobile').value || '').replace(/[^0-9]/g, '');
+    if (name.length < 2) { showToast('Kripya apna poora naam likhein'); return; }
+    if (mobile.length !== 10) { showToast('Sahi 10-digit mobile number dalein'); return; }
+    FORM_DATA.name = name;
+    FORM_DATA.mobile = mobile;
+    saveCustomerLocal();
+    CHECKOUT_STEP = 2;
+    renderCheckoutStep();
+  }
+
+  function backToStep1() {
+    saveStep2Fields();
+    CHECKOUT_STEP = 1;
+    renderCheckoutStep();
+  }
+
+  function saveStep2Fields() {
+    var elPin = document.getElementById('fPin');
+    if (!elPin) return;
+    FORM_DATA.pin = (elPin.value || '').replace(/[^0-9]/g, '');
+    FORM_DATA.city = (document.getElementById('fCity').value || '').trim();
+    FORM_DATA.state = (document.getElementById('fState').value || '').trim();
+    FORM_DATA.house = (document.getElementById('fHouse').value || '').trim();
+    FORM_DATA.area = (document.getElementById('fArea').value || '').trim();
+    FORM_DATA.landmark = (document.getElementById('fLandmark').value || '').trim();
+  }
+
+  function onPinInput(val) {
+    var pin = String(val || '').replace(/[^0-9]/g, '');
+    FORM_DATA.pin = pin;
+    var stEl = document.getElementById('pinStatus');
+    if (pin.length < 6) {
+      PIN_DETECT_MSG = '';
+      PIN_DETECT_CLS = '';
+      if (stEl) { stEl.textContent = ''; stEl.className = 'pin-status'; }
+      return;
+    }
+    if (pin === LAST_FETCHED_PIN && FORM_DATA.city) return;
+    LAST_FETCHED_PIN = pin;
+    PIN_DETECT_MSG = '⏳ PIN code check ho raha hai...';
+    PIN_DETECT_CLS = 'pin-wait';
+    if (stEl) { stEl.textContent = PIN_DETECT_MSG; stEl.className = 'pin-status pin-wait'; }
+
+    fetch('https://api.postalpincode.in/pincode/' + pin)
+      .then(function(r) { return r.json(); })
+      .then(function(arr) {
+        if (arr && arr[0] && arr[0].Status === 'Success' && arr[0].PostOffice && arr[0].PostOffice.length) {
+          var po = arr[0].PostOffice[0];
+          var cityName = (po.Block && po.Block !== 'NA') ? (po.Block + ', ' + po.District) : po.District;
+          var stateName = po.State || '';
+          FORM_DATA.city = cityName;
+          FORM_DATA.state = matchIndianState(stateName);
+          var cInput = document.getElementById('fCity');
+          var sSelect = document.getElementById('fState');
+          if (cInput) cInput.value = FORM_DATA.city;
+          if (sSelect && FORM_DATA.state) sSelect.value = FORM_DATA.state;
+          PIN_DETECT_MSG = '✅ Detected: ' + po.Name + ', ' + po.District + ', ' + stateName;
+          PIN_DETECT_CLS = 'pin-ok';
+          if (stEl) { stEl.textContent = PIN_DETECT_MSG; stEl.className = 'pin-status pin-ok'; }
+        } else {
+          PIN_DETECT_MSG = '❌ Ye PIN code India Post mein nahi mila — kripya check karein.';
+          PIN_DETECT_CLS = 'pin-err';
+          if (stEl) { stEl.textContent = PIN_DETECT_MSG; stEl.className = 'pin-status pin-err'; }
+        }
+      })
+      .catch(function() {
+        PIN_DETECT_MSG = 'ℹ️ Auto-detect slow hai — apna Shehar aur State khud chunein.';
+        PIN_DETECT_CLS = 'pin-wait';
+        if (stEl) { stEl.textContent = PIN_DETECT_MSG; stEl.className = 'pin-status pin-wait'; }
+      });
+  }
+
+  function matchIndianState(raw) {
+    var low = String(raw || '').toLowerCase().trim();
+    for (var i = 0; i < INDIAN_STATES.length; i++) {
+      if (INDIAN_STATES[i].toLowerCase() === low) return INDIAN_STATES[i];
+    }
+    for (var j = 0; j < INDIAN_STATES.length; j++) {
+      if (low.indexOf(INDIAN_STATES[j].toLowerCase()) > -1 || INDIAN_STATES[j].toLowerCase().indexOf(low) > -1) {
+        return INDIAN_STATES[j];
+      }
+    }
+    return '';
+  }
+
+  function nextFromStep2() {
+    saveStep2Fields();
+    if (FORM_DATA.pin.length !== 6) { showToast('Sahi 6-digit PIN code dalein'); return; }
+    if (FORM_DATA.city.length < 2) { showToast('Apna Shehar / District likhein'); return; }
+    if (!FORM_DATA.state) { showToast('Apna State chunein'); return; }
+    if (FORM_DATA.house.length < 1) { showToast('Ghar / Flat number likhein'); return; }
+    if (FORM_DATA.area.length < 3) { showToast('Area, Gali ya Gaav ka naam likhein'); return; }
+    saveCustomerLocal();
+    CHECKOUT_STEP = 3;
+    renderCheckoutStep();
+  }
+
+  function selectPayMethod(m) {
+    FORM_DATA.payMethod = m;
+    renderCheckoutStep();
+  }
+
+  function revealUtrBox() {
+    FORM_DATA.paidClicked = true;
+    var b = document.getElementById('utrBox');
+    if (b) b.classList.add('show');
+    var inp = document.getElementById('fUtr');
+    if (inp) inp.focus();
+  }
+
+  function toggleUtrGuide() {
+    var g = document.getElementById('utrGuideBox');
+    if (g) g.style.display = (g.style.display === 'none' ? 'block' : 'none');
+  }
+
+  function copyText(txt, msg) {
+    if (navigator.clipboard) { navigator.clipboard.writeText(txt); }
+    showToast(msg || 'Copied!');
+  }
+
+  function submitOrder() {
+    if (FORM_DATA.payMethod === 'UPI') {
+      if (!FORM_DATA.paidClicked) {
+        showToast('Pehle UPI pay karein aur "Maine Payment Kar Diya" dabayein');
+        return;
+      }
+      var utrEl = document.getElementById('fUtr');
+      FORM_DATA.utr = utrEl ? utrEl.value.trim() : FORM_DATA.utr;
+      if (FORM_DATA.utr.length < 10) {
+        showToast('Sahi 12-digit UTR / UPI Transaction ID dalein');
+        return;
+      }
+    }
+
+    var fullAddr = FORM_DATA.house + ', ' + FORM_DATA.area +
+      (FORM_DATA.landmark ? ' (Near: ' + FORM_DATA.landmark + ')' : '') +
+      ', ' + FORM_DATA.city + ', ' + FORM_DATA.state + ' - ' + FORM_DATA.pin;
+
+    var btn = document.getElementById('placeOrderBtn');
+    btn.disabled = true;
+    btn.textContent = 'Order Save Ho Raha Hai...';
+
+    var payload = {
+      name: FORM_DATA.name,
+      mobile: FORM_DATA.mobile,
+      address: fullAddr,
+      pin: FORM_DATA.pin,
+      paymentMethod: FORM_DATA.payMethod,
+      utr: FORM_DATA.payMethod === 'UPI' ? FORM_DATA.utr : '',
+      items: CART.map(function(x) { return { id: x.id, qty: x.qty, size: x.size, colour: x.colour }; })
+    };
+
+    apiPlaceOrder(payload, function(res) {
+      if (!res || !res.success) {
+        btn.disabled = false;
+        btn.textContent = 'Order Confirm Karo';
+        showToast(res && res.message ? res.message : 'Order fail hua, phir try karein.');
+        return;
+      }
+      CART = [];
+      saveCart();
+      renderOrderSuccess(res.order);
+    }, function() {
+      btn.disabled = false;
+      btn.textContent = 'Order Confirm Karo';
+      showToast('Network error! Kripya dobara try karein.');
+    });
+  }
+
+  function renderOrderSuccess(o) {
+    document.getElementById('cartSheetTitle').textContent = 'Order Successful ✅';
+    var s = STORE.settings || {};
+    var waNum = s.whatsappNumber || '';
+    var waUrl = waNum ? ('https://wa.me/' + waNum + '?text=' + encodeURIComponent('Hi ' + (s.storeName || '') + ', mera Order ID ' + o.orderId + ' hai (₹' + o.finalTotal + ', ' + o.paymentMethod + ').')) : '';
+    LAST_ORDERS_CACHE = [o];
+    var isPre = o.paymentMethod.indexOf('UPI') > -1;
+
+    document.getElementById('cartContent').innerHTML = '\x3cdiv class="success-box"\x3e' +
+      '\x3cdiv class="tick"\x3e✓\x3c/div\x3e' +
+      '\x3ch2 style="font-size:20px;margin-bottom:4px;"\x3eOrder Successful! 🙏\x3c/h2\x3e' +
+      '\x3cp style="font-size:13px;color:var(--muted);margin-bottom:8px;"\x3e' +
+        (isPre ? 'Transaction number mil gaya. Hum verify karke order confirm karenge.' : 'Aapka COD order successfully place ho gaya hai! Hum jaldi confirm karenge.') +
+      '\x3c/p\x3e' +
+      '\x3cdiv class="order-id-chip"\x3eOrder ID: ' + escapeHtml(o.orderId) + '\x3c/div\x3e' +
+      '\x3cdiv class="bill-box" style="text-align:left;"\x3e' +
+        '\x3cdiv class="bill-row"\x3e\x3cspan\x3eCustomer\x3c/span\x3e\x3cb\x3e' + escapeHtml(o.customerName) + '\x3c/b\x3e\x3c/div\x3e' +
+        '\x3cdiv class="bill-row"\x3e\x3cspan\x3ePayment\x3c/span\x3e\x3cb\x3e' + escapeHtml(o.paymentMethod) + ' (₹' + o.finalTotal + ')\x3c/b\x3e\x3c/div\x3e' +
+        '\x3cdiv class="bill-row"\x3e\x3cspan\x3eExpected Delivery\x3c/span\x3e\x3cb\x3e' + escapeHtml(o.expectedDelivery) + '\x3c/b\x3e\x3c/div\x3e' +
+      '\x3c/div\x3e' +
+      '\x3cbutton class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="closeModal(\'cartModal\')"\x3eTheek hai\x3c/button\x3e' +
+      '\x3cdiv style="display:flex;gap:8px;margin-bottom:8px;"\x3e' +
+        '\x3cbutton class="btn btn-outline btn-sm" style="flex:1;" onclick="showInvoice(0)"\x3e🧾 Invoice Dekhein\x3c/button\x3e' +
+        (waUrl ? '\x3ca class="btn btn-wa btn-sm" style="flex:1;" href="' + waUrl + '" target="_blank"\x3e💬 WhatsApp Help\x3c/a\x3e' : '') +
+      '\x3c/div\x3e' +
+    '\x3c/div\x3e';
+  }
+
+  function openMyOrders() {
+    openModal('ordersModal');
+    if (FORM_DATA.mobile) {
+      document.getElementById('trackMobile').value = FORM_DATA.mobile;
+      fetchMyOrders();
+    }
+  }
+
+  function fetchMyOrders() {
+    var m = (document.getElementById('trackMobile').value || '').replace(/[^0-9]/g, '');
+    var oid = (document.getElementById('trackOrderId').value || '').trim();
+    if (m.length !== 10) { showToast('Sahi 10-digit mobile number dalein'); return; }
+    document.getElementById('ordersList').innerHTML = '\x3cdiv class="loader" style="padding:20px;"\x3eOrders check ho rahe hain...\x3c/div\x3e';
+
+    apiGetMyOrders(m, oid, function(res) {
+      if (!res || !res.success) {
+        document.getElementById('ordersList').innerHTML = '\x3cdiv class="empty"\x3e' + escapeHtml(res && res.message ? res.message : 'Error') + '\x3c/div\x3e';
+        return;
+      }
+      LAST_ORDERS_CACHE = res.orders || [];
+      if (!LAST_ORDERS_CACHE.length) {
+        document.getElementById('ordersList').innerHTML = '\x3cdiv class="empty"\x3eIs mobile number par koi order nahi mila.\x3c/div\x3e';
+        return;
+      }
+      renderOrdersList();
+    }, function() {
+      document.getElementById('ordersList').innerHTML = '\x3cdiv class="empty"\x3eNetwork error! Phir try karein.\x3c/div\x3e';
+    });
+  }
+
+  function getStepIndex(st) {
+    var s = String(st || '').toLowerCase();
+    if (s.indexOf('deliver') > -1) return 4;
+    if (s.indexOf('ship') > -1) return 3;
+    if (s.indexOf('confirm') > -1) return 2;
+    return 1;
+  }
+
+  function renderOrdersList() {
+    var s = STORE.settings || {};
+    var waNum = s.whatsappNumber || '';
+    document.getElementById('ordersList').innerHTML = LAST_ORDERS_CACHE.map(function(o, idx) {
+      var step = getStepIndex(o.orderStatus);
+      var cancelled = String(o.orderStatus || '').toLowerCase().indexOf('cancel') > -1 || String(o.orderStatus || '').toLowerCase().indexOf('return') > -1;
+      var waHelp = waNum ? ('https://wa.me/' + waNum + '?text=' + encodeURIComponent('Hi, mujhe apne Order ' + o.orderId + ' ke baare mein help chahiye.')) : '';
+      return '\x3cdiv class="order-card"\x3e' +
+        '\x3cdiv class="order-top"\x3e' +
+          '\x3cdiv\x3e\x3cb\x3e' + escapeHtml(o.orderId) + '\x3c/b\x3e\x3cdiv style="font-size:11px;color:var(--muted);"\x3e' + escapeHtml(o.orderDate) + '\x3c/div\x3e\x3c/div\x3e' +
+          '\x3cspan class="status-pill"\x3e' + escapeHtml(o.orderStatus) + '\x3c/span\x3e' +
+        '\x3c/div\x3e' +
+        '\x3cdiv style="font-size:12px;margin-bottom:6px;line-height:1.45;"\x3e' + escapeHtml(o.items) + '\x3c/div\x3e' +
+        '\x3cdiv style="font-size:12px;color:var(--muted);margin-bottom:6px;"\x3e' +
+          'Total: \x3cb style="color:var(--text);"\x3e₹' + o.finalTotal + '\x3c/b\x3e (' + escapeHtml(o.paymentMethod) + ' • ' + escapeHtml(o.paymentStatus) + ')\x3cbr\x3e' +
+          'Expected Delivery: \x3cb style="color:var(--text);"\x3e' + escapeHtml(o.expectedDelivery) + '\x3c/b\x3e' +
+        '\x3c/div\x3e' +
+        (!cancelled ? '\x3cdiv class="track-steps"\x3e' +
+          ['Placed', 'Confirmed', 'Shipped', 'Delivered'].map(function(lbl, i) {
+            return '\x3cdiv class="track-step ' + (step >= (i + 1) ? 'done' : '') + '"\x3e\x3cdiv class="track-dot"\x3e' + (step >= (i + 1) ? '✓' : (i + 1)) + '\x3c/div\x3e' + lbl + '\x3c/div\x3e';
+          }).join('') +
+        '\x3c/div\x3e' : '') +
+        (o.trackingInfo || o.courierName ? '\x3cdiv class="live-update-box"\x3e' +
+          '\x3cb\x3e📍 Latest Delivery Update:\x3c/b\x3e\x3cbr\x3e' +
+          (o.courierName ? 'Courier: \x3cb\x3e' + escapeHtml(o.courierName) + '\x3c/b\x3e\x3cbr\x3e' : '') +
+          (o.trackingInfo ? escapeHtml(o.trackingInfo) : 'Aapka parcel raste mein hai — jaldi deliver hoga!') +
+        '\x3c/div\x3e' : '') +
+        '\x3cdiv style="display:flex;gap:8px;margin-top:8px;"\x3e' +
+          '\x3cbutton class="btn btn-outline btn-sm" style="flex:1;" onclick="showInvoice(' + idx + ')"\x3e🧾 View Invoice\x3c/button\x3e' +
+          (waHelp ? '\x3ca class="btn btn-wa btn-sm" style="flex:1;" href="' + waHelp + '" target="_blank"\x3e💬 Order Help\x3c/a\x3e' : '') +
+        '\x3c/div\x3e' +
+      '\x3c/div\x3e';
+    }).join('');
+  }
+
+  function showInvoice(idx) {
+    var o = LAST_ORDERS_CACHE[idx];
+    if (!o) return;
+    var s = STORE.settings || {};
+    document.getElementById('invoicePrintArea').innerHTML =
+      '\x3cdiv style="border:1.5px solid #cbd5e1;border-radius:10px;padding:16px;font-size:13px;line-height:1.6;"\x3e' +
+        '\x3cdiv style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--primary);padding-bottom:10px;margin-bottom:10px;"\x3e' +
+          '\x3cdiv\x3e\x3cdiv style="font-size:18px;font-weight:800;color:var(--primary-dark);"\x3e' + escapeHtml(s.storeName || 'Ghar Craft Finds Store') + '\x3c/div\x3e\x3cdiv style="font-size:11px;color:var(--muted);"\x3eOrder Receipt / Digital Invoice\x3c/div\x3e\x3c/div\x3e' +
+          '\x3cdiv style="text-align:right;font-size:12px;"\x3e\x3cb\x3e' + escapeHtml(o.orderId) + '\x3c/b\x3e\x3cbr\x3e' + escapeHtml(o.orderDate) + '\x3c/div\x3e' +
+        '\x3c/div\x3e' +
+        '\x3cdiv style="margin-bottom:10px;"\x3e\x3cb\x3eBilled To:\x3c/b\x3e ' + escapeHtml(o.customerName) + ' (Mobile: ' + escapeHtml(o.mobile) + ', PIN: ' + escapeHtml(o.pin) + ')\x3c/div\x3e' +
+        '\x3cdiv style="background:#f8fafb;padding:10px;border-radius:8px;margin-bottom:10px;"\x3e\x3cb\x3eItems Ordered:\x3c/b\x3e\x3cbr\x3e' + escapeHtml(o.items).replace(/ \| /g, '\x3cbr\x3e') + '\x3c/div\x3e' +
+        '\x3cdiv class="bill-row"\x3e\x3cspan\x3eSubtotal\x3c/span\x3e\x3cspan\x3e₹' + o.subtotal + '\x3c/span\x3e\x3c/div\x3e' +
+        (o.upiDiscount > 0 ? '\x3cdiv class="bill-row" style="color:var(--green);"\x3e\x3cspan\x3ePrepaid UPI Discount\x3c/span\x3e\x3cspan\x3e− ₹' + o.upiDiscount + '\x3c/span\x3e\x3c/div\x3e' : '') +
+        '\x3cdiv class="bill-row"\x3e\x3cspan\x3eDelivery\x3c/span\x3e\x3cspan\x3eFREE\x3c/span\x3e\x3c/div\x3e' +
+        '\x3cdiv class="bill-row total"\x3e\x3cspan\x3eGrand Total\x3c/span\x3e\x3cspan\x3e₹' + o.finalTotal + '\x3c/span\x3e\x3c/div\x3e' +
+        '\x3cdiv style="margin-top:10px;font-size:12px;color:var(--muted);"\x3e' +
+          'Payment Mode: \x3cb\x3e' + escapeHtml(o.paymentMethod) + '\x3c/b\x3e • Status: \x3cb\x3e' + escapeHtml(o.paymentStatus) + '\x3c/b\x3e' +
+          (o.utr ? '\x3cbr\x3eUTR Number: \x3cb\x3e' + escapeHtml(o.utr) + '\x3c/b\x3e' : '') +
+        '\x3c/div\x3e' +
+        '\x3cdiv style="margin-top:10px;padding-top:8px;border-top:1px dashed #cbd5e1;font-size:11px;color:var(--muted);"\x3e' +
+          'Return Policy: 5-Day Easy Return/Exchange on damaged/wrong items (Uncut Unboxing Video Required).' +
+        '\x3c/div\x3e' +
+      '\x3c/div\x3e';
+    openModal('invoiceModal');
+  }
+
+  function openPolicyModal() { openModal('policyModal'); }
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+  function closeOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+
+  window.onload = initStore;
+</script>
+<a id="waFloatBtn" class="wa-float" href="https://wa.me/917225831531?text=Hi%20Ghar%20Craft%20Finds%20Store%2C%20mujhe%20product%2Forder%20ke%20baare%20mein%20help%20chahiye." target="_blank" rel="noopener">💬 WhatsApp Help</a>
+</body>
+</html>
