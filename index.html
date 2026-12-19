@@ -167,7 +167,7 @@
   }
 
   .trust-strip { display:flex; justify-content:space-around; align-items:center; gap:6px; max-width:960px; margin:0 auto 10px; padding:8px 10px; background:#ecfdf5; border:1px solid #bbf7d0; border-radius:10px; font-size:11px; font-weight:600; color:#166534; text-align:center; flex-wrap:wrap; }
-  .wa-float { position:fixed; right:16px; bottom:78px; z-index:900; display:flex; align-items:center; gap:6px; background:#25d366; color:#fff; text-decoration:none; padding:10px 14px; border-radius:999px; font-size:13px; font-weight:700; box-shadow:0 6px 18px rgba(37,211,102,0.38); }
+  .wa-float { position:fixed; right:16px; bottom:78px; z-index:80; display:flex; align-items:center; gap:6px; background:#25d366; color:#fff; text-decoration:none; padding:10px 14px; border-radius:999px; font-size:13px; font-weight:700; box-shadow:0 6px 18px rgba(37,211,102,0.38); }
   .wa-float:active { transform:scale(0.96); }
 </style>
 </head>
@@ -759,7 +759,8 @@
         '\x3cdiv style="font-size:13px;font-weight:800;color:var(--primary-dark);"\x3ePay ₹' + finalTotal + ' via Any UPI App (PhonePe / GPay / Paytm)\x3c/div\x3e' +
         '\x3cimg class="upi-qr" src="' + qrUrl + '" alt="UPI QR"\x3e' +
         '\x3cdiv class="upi-id-row"\x3e\x3cspan\x3e' + escapeHtml(upiId) + '\x3c/span\x3e\x3cbutton type="button" class="btn btn-outline btn-sm" style="flex:0 0 auto;padding:5px 10px;" onclick="copyText(\'' + escapeHtml(upiId).replace(/'/g, "\\'") + '\', \'UPI ID copied!\')"\x3eCopy\x3c/button\x3e\x3c/div\x3e' +
-        '\x3ca class="btn btn-primary" style="width:100%;margin-bottom:8px;" href="' + upiUri + '"\x3e📲 Pay ₹' + finalTotal + ' via UPI App\x3c/a\x3e' +
+        '\x3cdiv style="font-size:11.5px;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:8px;line-height:1.45;"\x3e\x3cb style="color:var(--text);"\x3eHow to Pay (0% Fail):\x3c/b\x3e UPI ID copy karein ya QR save/screenshot karke PhonePe / GPay / Paytm mein \x3cb\x3eScan from Gallery\x3c/b\x3e se exact \x3cb\x3e₹' + finalTotal + '\x3c/b\x3e pay karein.\x3c/div\x3e' +
+        '\x3cbutton type="button" class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="saveQrImage(\'' + qrUrl + '\', ' + finalTotal + ')"\x3e📥 Save QR Code (₹' + finalTotal + ')\x3c/button\x3e' +
         '\x3cbutton type="button" class="btn btn-accent" style="width:100%;" onclick="revealUtrBox()"\x3e✅ Maine Payment Kar Diya (I Have Paid)\x3c/button\x3e' +
         '\x3cdiv class="utr-box ' + (FORM_DATA.paidClicked ? 'show' : '') + '" id="utrBox"\x3e' +
           '\x3cdiv class="field" style="margin-bottom:6px;"\x3e' +
@@ -1107,6 +1108,24 @@
   function openModal(id) { document.getElementById(id).classList.add('open'); }
   function closeModal(id) { document.getElementById(id).classList.remove('open'); }
   function closeOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+
+  function saveQrImage(qrUrl, amt) {
+    fetch(qrUrl)
+      .then(function(r) { return r.blob(); })
+      .then(function(blob) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'GharCraftFinds_Pay_' + amt + '.png';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('QR saved! UPI app mein Scan from Gallery karein.');
+      })
+      .catch(function() {
+        window.open(qrUrl, '_blank');
+        showToast('QR open ho gaya — screenshot le kar scan karein.');
+      });
+  }
 
   window.onload = initStore;
 </script>
